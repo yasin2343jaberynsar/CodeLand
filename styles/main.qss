@@ -1,0 +1,10 @@
+QWidget[class="item-top-bar"] {
+    background-color : transparent;
+    border : none;
+    border-radius: 15px;
+    
+}
+
+QWidget[class="item-top-bar"]:hover {
+    background-color : red;
+}

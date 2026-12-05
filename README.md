@@ -1,8 +1,21 @@
 # CodeLand
 
+<div align="center">
+  <img src="assets/logo.png" alt="CodeLand Logo" width="200">
+</div>
+
 **A lightweight, completely free, offline desktop code editor built from scratch using C++20 and Qt 6.**
 
 > Just code. Nothing else.
+
+> [!WARNING]
+> **CodeLand is currently in very early development and is NOT ready for general use.**
+>
+> The application is incomplete, many features are still being implemented, and existing functionality may be unstable or broken.
+>
+> It has not been thoroughly tested, and its reliability and safety have not been established. Do not use it for important work or trust it with your only copies of important files.
+>
+> Use it for experimentation and development testing only. Expect bugs, crashes, data loss, and breaking changes.
 
 ---
 

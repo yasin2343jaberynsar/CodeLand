@@ -2,126 +2,133 @@
 
 **A lightweight, completely free, offline desktop code editor built from scratch using C++20 and Qt 6.**
 
-CodeLand has a simple philosophy:
-
-> **Just code. Nothing else.**
-
-No accounts. No cloud services. No telemetry. No subscriptions. No unnecessary online features.
-
-Just a code editor that runs locally on your machine and lets you focus on what matters: writing code.
+> Just code. Nothing else.
 
 ---
 
+## About
+
+CodeLand is an independent desktop code editor project focused on simplicity, performance, freedom, and giving developers a clean environment to write code.
+
+The goal is to create a lightweight, customizable, and completely offline code editor without unnecessary features, subscriptions, accounts, cloud services, or other distractions.
+
+CodeLand is being developed from scratch, including its own editor engine and supporting systems, rather than relying on existing editor engines.
+
 ## Philosophy
 
-Modern development tools can come with accounts, online services, background processes, subscriptions, and features that aren't always necessary.
+CodeLand follows a simple philosophy:
 
-CodeLand aims to take a different approach.
+**Just code.**
 
-- **Completely free** — no paid editions, subscriptions, or artificial limitations.
-- **Offline-first** — designed to work without an internet connection.
-- **Privacy-focused** — no telemetry, tracking, or data collection.
-- **Lightweight** — designed to keep resource usage as low as reasonably possible.
-- **Custom-built** — its editor engine is being developed from scratch.
-- **No unnecessary features** — focused on providing a straightforward coding experience.
+- Completely free, with no paid features or subscriptions.
+- No accounts or registration.
+- No cloud services or online dependencies.
+- No telemetry or user tracking.
+- No forced updates.
+- No unnecessary background services.
+- Your code and files stay on your machine.
 
-Your code stays on your machine.
+CodeLand is designed to work entirely offline. An internet connection should never be required to use the editor.
 
 ## Technology
 
-CodeLand is being developed with:
+CodeLand is built using:
 
-| Technology | Purpose |
-|---|---|
-| C++20 | Core application and editor engine |
-| Qt 6 | GUI and rendering |
-| Qt Widgets | Desktop interface |
-| QPainter | Custom editor rendering |
-| CMake | Build system |
-| GCC / Clang | C++ compilers |
+- **C++20** — Main application and editor integration.
+- **C** — Low-level components and custom data structures.
+- **Qt 6** — GUI, widgets, events, and rendering support.
+- **QPainter** — Custom editor rendering.
+- **CMake** — Build system.
+- **GCC / Clang** — C and C++ compilers.
 
-The project currently targets **Linux first**, with the possibility of supporting Windows in the future.
+The editor engine is being developed independently, with the goal of having full control over text handling, rendering, cursor movement, selection, and other editor functionality.
 
-## Development
+## Planned Features
 
-CodeLand is currently in early development.
+The following features represent the development goals of CodeLand. Not all of them are implemented yet.
 
-The long-term goal is to create a fully custom editor engine instead of relying on existing editor engines.
+- [ ] Custom editor widget and engine.
+- [ ] Text rendering and editing.
+- [ ] Line numbers.
+- [ ] Cursor movement and navigation.
+- [ ] Text selection.
+- [ ] Undo and redo.
+- [ ] Syntax highlighting.
+- [ ] Multiple open files.
+- [ ] File management and project navigation.
+- [ ] Customizable themes and appearance.
+- [ ] Keyboard shortcuts.
+- [ ] Lightweight resource usage.
 
-The project is being built step by step, with an emphasis on understanding and controlling the underlying systems.
+## Design Goals
 
-### Planned features
+CodeLand aims to be:
 
-- [ ] Custom editor widget
-- [ ] Text rendering
-- [ ] Line numbers
-- [ ] Cursor movement and text editing
-- [ ] Text selection
-- [ ] Undo and redo
-- [ ] Syntax highlighting
-- [ ] Multiple file support
-- [ ] File management
-- [ ] Customizable interface and themes
+- **Lightweight:** Keep resource usage as low as reasonably possible.
+- **Fast:** Responsive interaction and efficient text handling.
+- **Customizable:** Allow users to personalize the editor's appearance.
+- **Independent:** Avoid unnecessary external services and dependencies.
+- **Offline-first:** All core functionality should work without internet access.
 
-These are development goals, not claims that the features are already implemented.
+These are development goals, not performance guarantees.
 
-## Building from source
+## Building
 
 ### Requirements
 
-- C++20-compatible compiler (GCC or Clang)
-- CMake
-- Qt 6 Widgets
-- Git
-
-On Arch Linux and CachyOS, the main dependencies can be installed with:
+On Arch Linux and Arch-based distributions:
 
 ```bash
 sudo pacman -S --needed base-devel cmake qt6-base git
 ```
 
-### Compile
+You also need a C and C++ compiler, such as GCC.
 
-Clone the repository:
+### Clone the repository
 
 ```bash
 git clone https://github.com/yasin2343jaberynsar/CodeLand.git
 cd CodeLand
 ```
 
-Configure the project:
+### Build
 
 ```bash
 cmake -S . -B build
-```
-
-Build:
-
-```bash
 cmake --build build
 ```
 
-Run:
+### Run
 
 ```bash
 ./build/CodeLand
 ```
 
-## Project status
+## Development Status
 
-**Current version:** Pre-release development  
-**Next milestone:** CodeLand 0.01  
-**Platform:** Linux  
-**License:** MIT
+<badge color="warning">Early Development — Unstable</badge>
 
-There is currently no fixed release date. CodeLand 0.01 will be announced when it is ready.
+CodeLand is currently under active development.
+
+The project is still in its early stages. Many planned features have not been implemented, the user interface is incomplete, and existing functionality may contain bugs.
+
+Expect unfinished features, frequent changes, and potential breaking changes.
+
+There is currently no stable release.
+
+The next milestone is **CodeLand 0.01**.
+
+## Platform Support
+
+- Linux — Primary development platform.
+- Windows — Potential future support.
 
 ## License
 
-CodeLand is released under the **MIT License**.
+CodeLand is licensed under the **MIT License**.
 
 See [LICENSE](LICENSE) for details.
 
 ---
 
-*Built with C++, Qt, and a little stubbornness.*
+**CodeLand — Just code.**

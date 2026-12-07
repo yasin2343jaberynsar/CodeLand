@@ -73,7 +73,7 @@ CodeLand is being built from scratch, including its own C-based string engine (`
 
 **Why does it use less memory?** CodeLand uses hybrid reallocation: when the buffer is full, it allocates the required length plus a small fixed headroom (e.g., length + 64 bytes) to avoid reallocating on every keystroke. std::string uses geometric growth (typically doubling), which grows much larger over time (e.g., 122,880 bytes for 100,000 characters). CodeLand’s strategy keeps capacity close to the actual text size while still providing headroom for smooth typing.
 
-(Updated: We fixed a reallocation logic bug in AppendToString that caused the engine to lose its 64-byte padding on single-character appends. The engine now correctly maintains headroom, drastically reducing the number of realloc calls during rapid typing. The results below reflect this optimized string engine and are the closest current benchmarks to reality.)
+(Updated: We fixed a reallocation logic bug in AppendToString that caused the engine to lose its 64-byte padding on single-character appends. The engine now correctly maintains headroom, drastically reducing the number of realloc calls during rapid typing. The results above reflect this optimized string engine and are the closest current benchmarks to reality.)
 
 *Note: These benchmarks reflect the current development state of the engine. More optimizations and features (like the GUI integration) are still in progress for the 0.01 milestone.*
 

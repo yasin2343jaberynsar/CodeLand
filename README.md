@@ -71,7 +71,7 @@ CodeLand is being built from scratch, including its own C-based string engine (`
 
 **Why is backspacing 11x faster?** CodeLand's `PopLastLetter` is a simple O(1) operation: decrement the length, update the line cache, and null-terminate. `std::string::pop_back()` carries more generic overhead. 
 
-**Why does it use less memory?** CodeLand uses exact-fit reallocation (`length + 64` headroom) instead of geometric doubling. This keeps memory usage perfectly tight for text files, trading a tiny amount of append speed for much better memory efficiency.
+**Why does it use less memory?** CodeLand uses exact-fit reallocation: it only calls realloc when the new string won't fit in the current capacity, and then it sets cap to exactly the new length. std::string uses geometric growth (typically doubling), which is faster for appends but leaves 20–30% of the allocated memory unused. CodeLand trades a tiny amount of append speed for perfect memory efficiency—which matters for a text editor holding large files.
 
 *Note: These benchmarks reflect the current development state of the engine. More optimizations and features (like the GUI integration) are still in progress for the 0.01 milestone.*
 

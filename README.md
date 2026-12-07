@@ -77,8 +77,6 @@ CodeLand is being built from scratch, including its own C-based string engine (`
 
 *Note: These benchmarks reflect the current development state of the engine. More optimizations and features (like the GUI integration) are still in progress for the 0.01 milestone.*
 
-*Note on compiler optimizations: During testing, we found that compiling with `-O2` actually made the custom C string engine slower due to compiler-induced loop unrolling and pointer aliasing issues. Because CodeLand prioritizes predictable, low-level performance, the project intentionally uses `-O0` and relies on algorithmic optimization (like O(1) backspacing and exact-capacity reallocation) rather than the compiler.*
-
 ## Planned Features
 
 The following features represent the development goals of CodeLand. Not all of them are implemented yet.

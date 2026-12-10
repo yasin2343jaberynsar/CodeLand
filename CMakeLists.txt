@@ -10,6 +10,7 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 qt_add_executable(CodeLand
     main.cpp
     strings/cdstring.c
+    files/files.c
 )
 
 target_link_libraries(CodeLand PRIVATE Qt6::Widgets)

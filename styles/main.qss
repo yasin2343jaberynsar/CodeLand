@@ -1,10 +1,14 @@
+QWidget#top-bar {
+    background-color : #1A1F2B;
+}
+
 QWidget[class="item-top-bar"] {
     background-color : transparent;
     border : none;
-    border-radius: 15px;
-    
+    border-radius: 10px;
+    padding: 5px 10px;
 }
 
 QWidget[class="item-top-bar"]:hover {
-    background-color : red;
+    background-color : #2A3245;
 }

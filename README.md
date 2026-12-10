@@ -56,26 +56,19 @@ CodeLand is built using:
 
 The editor engine is being developed independently, with the goal of having full control over text handling, rendering, cursor movement, selection, and other editor functionality.
 
-## Development Benchmarks (Pre-0.01)
+## Development Notes (Pre-0.01)
 
-CodeLand is being built from scratch, including its own C-based string engine (`cdstring.c`). We ran benchmarks against C++'s `std::string` to ensure this custom engine is actually worth the effort. 
+CodeLand is built on a custom C string engine (`cdstring.c`) and a custom C file loader (`files/files.c`), wrapped in a thin C++/Qt 6 shell. 
 
-*Environment: Linux (GCC 16.2.1), 100,000 single-character operations, compiled with `-O0`.*
+**Design Decisions:**
+- The text buffer, line tracking, and memory management are written entirely in C. We use a custom `String` struct with O(1) line counting and exact-fit reallocation. 
+- Qt is used strictly for window management, event handling, and pixel rendering (`QPainter`). It does not own or manage the text data.
+- File loading is handled by our own C code, not `QFile`. 
 
-| Operation | CodeLand (C) | `std::string` (C++) | Result |
-| :--- | :--- | :--- | :--- |
-| **100k Appends** | **5,670 µs** | 4,749 µs | C++ is slightly faster |
-| **100k Pops (Backspace)** | **386 µs** | 4,277 µs | **CodeLand is ~11x faster** |
-| **100k Newline Tracking** | **1,726 µs** | O(N) scan | **O(1) vs O(N)** |
-| **Memory (100k chars)** | **100,000 bytes** | 122,880 bytes | **CodeLand uses 22% less memory** |
+**Current Status:**
+The file loader is currently slower than Qt's native `QFile` for large files. It reads in 10KB chunks and copies byte-by-byte, which incurs overhead. This is a known performance issue and is slated for optimization in a future update. 
 
-**Why is backspacing 11x faster?** CodeLand's `PopLastLetter` is a simple O(1) operation: decrement the length, update the line cache, and null-terminate. `std::string::pop_back()` carries more generic overhead. 
-
-**Why does it use less memory?** CodeLand uses hybrid reallocation: when the buffer is full, it allocates the required length plus a small fixed headroom (e.g., length + 64 bytes) to avoid reallocating on every keystroke. std::string uses geometric growth (typically doubling), which grows much larger over time (e.g., 122,880 bytes for 100,000 characters). CodeLand’s strategy keeps capacity close to the actual text size while still providing headroom for smooth typing.
-
-(Updated: We fixed a reallocation logic bug in AppendToString that caused the engine to lose its 64-byte padding on single-character appends. The engine now correctly maintains headroom, drastically reducing the number of realloc calls during rapid typing. The results above reflect this optimized string engine and are the closest current benchmarks to reality.)
-
-*Note: These benchmarks reflect the current development state of the engine. More optimizations and features (like the GUI integration) are still in progress for the 0.01 milestone.*
+The UI has been updated. Styles are now loaded via the C engine and applied to the Qt shell, and the core layout is in place. The editor is still in very early development, remains buggy, and is not ready for general use.
 
 ## Planned Features
 

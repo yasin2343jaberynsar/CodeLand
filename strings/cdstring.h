@@ -25,4 +25,10 @@ int PopLastLetter(String* str); // Pops last letter of a string
 
 int AppendToString(String* str, String* str2); // adds 2 strings
 
+int AppendCharToString(String* str, char character); // adds a character to a string
+
+char GetLetterIn(String* str, unsigned long long index); // finds the letter in an index of a string
+
+int ClearString(String* str); // Clears the string
+
 #endif // CDSTRING_H

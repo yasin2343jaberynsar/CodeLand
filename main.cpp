@@ -4,6 +4,7 @@
 extern "C" {
     #include <strings/cdstring.h>
     #include <files/files.h>
+    #include <lists/lists.h>
 }
 
 // QT Includes
@@ -15,9 +16,7 @@ extern "C" {
 #include <QObject>
 #include <QDesktopServices>
 #include <QUrl>
-
-// CPP standard library includes
-#include <vector>
+#include <QPainter>
 
 #define URL "https://github.com/yasin2343jaberynsar/CodeLand"
 
@@ -27,7 +26,7 @@ class Button {
     
     Button(QWidget *window, String text) {
         QString str = QString::fromUtf8(text.content);
-        btn= new QPushButton(str, window);
+        btn = new QPushButton(str, window);
 
     };
     void Text(String text){
@@ -44,13 +43,18 @@ class Button {
     }
 };
 
-// MENUS
-
-int OpenFileMenu(){
-    return 0;
-}
+enum Menu {
+    MenuClosed = 0,
+    MenuFile = 1,
+    MenuEdit = 2,
+    MenuSelection = 3,
+    MenuTerminal = 4,
+    MenuHelp = 5
+};
 
 int main(int argc, char **argv){
+
+    int OpenedMenu = MenuClosed;
 
     // creating the QApplication instance
     QApplication app (argc, argv);
@@ -70,23 +74,49 @@ int main(int argc, char **argv){
     }
 
     // creating window
-    QWidget window;
+    QWidget* window = new QWidget();
+    window->setWindowTitle("CodeLand");
+    window->resize(800, 600);
     
 
     // app Layout
-    QVBoxLayout Layout (&window);
-    QWidget TopBar;
-    TopBar.setObjectName("top-bar");
-    TopBar.setMaximumHeight(50);
-    QHBoxLayout TopBarLayout (&TopBar);
-
-    Layout.setContentsMargins(0, 0, 0, 0);
+    QVBoxLayout* Layout = new QVBoxLayout(window);
     
-    TopBarLayout.setSpacing(10);
+    QWidget* TopBar = new QWidget();
+    TopBar->setObjectName("top-bar");
+    TopBar->setMaximumHeight(50);
+    QHBoxLayout* TopBarLayout = new QHBoxLayout(TopBar);
+
+    QWidget* TopBarItems = new QWidget();
+    QHBoxLayout* TopBarItemsLayout = new QHBoxLayout(TopBarItems);
+
+    TopBarItems->setMaximumWidth(600);
+
+    TopBarLayout->addWidget(TopBarItems);
+    TopBarLayout->addStretch();
 
 
-    std::vector<char*> ButtonNames = { (char*)"File", (char*)"Edit", (char*)"Selection", (char*)"Terminal", (char*)"Help" };
+    Layout->setContentsMargins(0, 0, 0, 0);
+    
+    TopBarLayout->setSpacing(10);
 
+    StringList ButtonNames = CreateStringList();
+
+    String Str1 = CreateString((char*)"File");
+    AddString(&ButtonNames, &Str1);
+
+    String Str2 = CreateString((char*)"Edit");
+    AddString(&ButtonNames, &Str2);
+
+    String Str3 = CreateString((char*)"Selection");
+    AddString(&ButtonNames, &Str3);
+
+    String Str4 = CreateString((char*)"Terminal");
+    AddString(&ButtonNames, &Str4);
+
+    String Str5 = CreateString((char*)"Help");
+    AddString(&ButtonNames, &Str5);
+    
     // buttons
     String ButtonClassStr = CreateString((char*)"item-top-bar");
     if (!CheckString(ButtonClassStr)){
@@ -94,51 +124,70 @@ int main(int argc, char **argv){
         exit(EXIT_FAILURE);
     }
 
-    QPushButton Logo ("", &TopBar);
-    Logo.setProperty("class", "item-top-bar");
+    QPushButton* Logo = new QPushButton("", TopBar);
+    Logo->setProperty("class", "item-top-bar");
     QIcon icon ("assets/icon.png");
-    Logo.setIcon(icon);
-    Logo.setIconSize(QSize(32, 32));
+    Logo->setIcon(icon);
+    Logo->setIconSize(QSize(32, 32));
 
-    Logo.setMaximumWidth(120);
+    Logo->setMaximumWidth(120);
 
-    TopBarLayout.addWidget(&Logo);
+    TopBarItemsLayout->addWidget(Logo);
 
-    QObject::connect(&Logo, &QPushButton::clicked, [](){
+    QObject::connect(Logo, &QPushButton::clicked, [](){
         QDesktopServices::openUrl(QUrl(URL));
     });
 
     
-    for (int i=0; i<ButtonNames.size(); i++){
-        String BtnText = CreateString(ButtonNames[i]);
-        if (!CheckString(BtnText)){
-            printf("\033[31mCould not allocate memory\033[0m\n");
-            exit(EXIT_FAILURE);
-        }
-        Button Btn (&TopBar, BtnText);
+    for (int i=0; i<ButtonNames.length; i++){
+        Button Btn (TopBar, *ButtonNames.data[i]);
         Btn.SetClass(ButtonClassStr);
-        Btn.SetName(BtnText);
+        Btn.SetName(*ButtonNames.data[i]);
         Btn.btn->setMaximumWidth(120);
-        TopBarLayout.addWidget(Btn.btn);
+        TopBarItemsLayout->addWidget(Btn.btn);
 
-        QObject::connect(Btn.btn, &QPushButton::clicked, [&i](){
+        QObject::connect(Btn.btn, &QPushButton::clicked, [i, &window, &OpenedMenu](){
             if (i == 0){
-                OpenFileMenu();
+                if (OpenedMenu == MenuFile){
+                    QWidget *target = window->findChild<QWidget*>("FileMenu");
+                    if (target){
+                        delete target;
+                    }
+                    OpenedMenu = MenuClosed;
+                } else {
+
+                    QWidget *FileMenu = new QWidget();
+                    FileMenu->setParent(window);
+
+                    int height = (window->height() > (450 + 60)) ? (450) : (window->height() - 60);
+
+                    FileMenu->setGeometry(10, 60, 200, height);
+                    FileMenu->setObjectName("FileMenu");
+
+                    OpenedMenu = MenuFile;
+
+                    FileMenu->show();
+                    FileMenu->raise();
+                }
             }
         });
+        
 
-        FreeString(&BtnText);
     }
+    FreeStringList(&ButtonNames);
+
     FreeString(&ButtonClassStr);
 
 
 
-    Layout.addWidget(&TopBar);
+    Layout->addWidget(TopBar);
+    
 
+    Layout->addWidget(new QWidget());
 
     
     // showing window
-    window.show();
+    window->show();
 
     return app.exec();
 }

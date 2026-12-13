@@ -143,3 +143,21 @@ int PopLastLetter(String* str){
     str->content[str->length] = '\0';
     return 1;
 }
+
+char GetLetterIn(String* str, size_t index){
+    if (index > (str->length - 1)){
+        printf("Index out of range.\n");
+        return '\0';
+    }
+
+    return str->content[index];
+
+}
+
+int ClearString(String* str){
+    str->length = 0;
+    str->lines = 0;
+    str->content[0] = '\0';
+
+    return 1;
+}

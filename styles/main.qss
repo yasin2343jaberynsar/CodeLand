@@ -12,3 +12,8 @@ QWidget[class="item-top-bar"] {
 QWidget[class="item-top-bar"]:hover {
     background-color : #2A3245;
 }
+
+QWidget#FileMenu {
+    background-color : #2A3245;
+    border: 1px solid #1A1F2B;
+}

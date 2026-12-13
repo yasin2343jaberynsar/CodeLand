@@ -55,21 +55,22 @@ CodeLand is built using:
 - **GCC / Clang** — C and C++ compilers.
 
 The editor engine is being developed independently, with the goal of having full control over text handling, rendering, cursor movement, selection, and other editor functionality.
-
 ## Development Notes (Pre-0.01)
 
-CodeLand is built on a custom C string engine (`cdstring.c`) and a custom C file loader (`files/files.c`), wrapped in a thin C++/Qt 6 shell. 
+CodeLand is built on a custom C string engine (`cdstring.c`), a custom C file loader (`files/files.c`), and a custom C list (`lists/lists.c`), wrapped in a thin C++/Qt 6 shell.
 
 **Design Decisions:**
-- The text buffer, line tracking, and memory management are written entirely in C. We use a custom `String` struct with O(1) line counting and exact-fit reallocation. 
-- Qt is used strictly for window management, event handling, and pixel rendering (`QPainter`). It does not own or manage the text data.
-- File loading is handled by our own C code, not `QFile`. 
+- The text buffer, line tracking, and memory management are written entirely in C. We use a custom `String` struct with O(1) line counting and exact-fit reallocation.
+- We use a custom `StringList` (a `String**` array) to manage multiple strings. It stores pointers to heap-allocated `String` structs, which avoids copying the struct itself and keeps memory tight.
+- Qt is used strictly for window management, event handling, and pixel rendering. It does not own or manage the text data.
+- File loading is handled by our own C code, not `QFile`.
 
 **Current Status:**
-The file loader is currently slower than Qt's native `QFile` for large files. It reads in 10KB chunks and copies byte-by-byte, which incurs overhead. This is a known performance issue and is slated for optimization in a future update. 
+The file loader is currently slower than Qt's native `QFile` for large files. It reads in 10KB chunks and copies byte-by-byte, which incurs overhead. This is a known performance issue and is slated for optimization in a future update.
 
-The UI has been updated. Styles are now loaded via the C engine and applied to the Qt shell, and the core layout is in place. The editor is still in very early development, remains buggy, and is not ready for general use.
+The `StringList` currently grows by allocating exactly the needed size (`(length + 1) * sizeof(String*)`) on every reallocation. A future update will introduce a faster, chunk-based capacity strategy to reduce reallocation overhead.
 
+The UI has been updated. Styles are now loaded via the C engine and applied to the Qt shell, and the File menu toggle is in place. The editor is still in very early development, remains buggy, and is not ready for general use.
 ## Planned Features
 
 The following features represent the development goals of CodeLand. Not all of them are implemented yet.

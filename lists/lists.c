@@ -70,6 +70,32 @@ void AddStringCopy(StringList *list, String* string){
     list->size = list->length * sizeof(String*);
 }
 
+void AddCString(StringList *list, char* string){
+    if (list->cap - (list->length * sizeof(String*)) < sizeof(String*)){
+        list->cap = (list->length + 1) * sizeof(String*);
+        String** temp = realloc(list->data, list->cap);
+        if (temp == NULL){
+            
+            printf("\033[31mCould not allocate memory\033[0m\n");
+            exit(EXIT_FAILURE);
+        }
+
+        list->data = temp;
+    }
+
+    String *str = malloc(sizeof(String));
+
+    *str = CreateString(string);
+    if (!CheckString(*str)){
+        printf("Could not allocate memory\n");
+        exit(EXIT_FAILURE);
+    }
+
+    list->data[list->length] = str;
+    list->length++;
+    list->size = list->length * sizeof(String*);
+}
+
 void FreeStringList(StringList* stringList){
     size_t i = 0;
     while (i < stringList->length){

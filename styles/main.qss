@@ -13,7 +13,35 @@ QWidget[class="item-top-bar"]:hover {
     background-color : #2A3245;
 }
 
+QWidget[class="file-item"] {
+    background-color : transparent;
+    border : none;
+    border-radius : 10px;
+    padding: 5px 10px;
+}
+
+QWidget[class="file-item"]:hover {
+    background-color : #1A1F2B;
+}
+
+QWidget[class="splitter"] {
+    background-color : white;
+    
+}
+
 QWidget#FileMenu {
     background-color : #2A3245;
     border: 1px solid #1A1F2B;
+    border-radius: 6px;
+}
+
+QWidget#TransCover {
+    background-color : transparent;
+    border: none;
+
+}
+
+QPushButton[class="file"] {
+    background-color : transparent;
+    border-radius: 10px;
 }

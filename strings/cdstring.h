@@ -27,8 +27,16 @@ int AppendToString(String* str, String* str2); // adds 2 strings
 
 int AppendCharToString(String* str, char character); // adds a character to a string
 
-char GetLetterIn(String* str, unsigned long long index); // finds the letter in an index of a string
+int AppendCharArrayToString(String* str, char* characterArray); // adds a character array to a string
+
+char GetLetterIn(String* str, size_t index); // finds the letter in an index of a string
+
+int InsertCharacter(String* str, size_t index, char character); // Inserts a character at an index
 
 int ClearString(String* str); // Clears the string
+
+int StringsEqual(String str1, String str2); // checks if 2 strings are equal
+
+int StringAndCStrEqual(String str1, char *str2); // checks if a string and a char* are equal (may be slow for large checks)
 
 #endif // CDSTRING_H

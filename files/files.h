@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <stddef.h>
 #include "../strings/cdstring.h"
+#include "../lists/lists.h"
 
 typedef struct
 {
@@ -13,10 +14,14 @@ typedef struct
     FILE* file;
 } File;
 
-File ReadFile(char* FilePath);
+File ReadFile(char* FilePath); // reads a file
 
-int CheckFile(File file);
+StringList ListFiles(char* path); // lists the files in a directory
 
-void FreeFile(File* file);
+int IsDirectory(char* path); // checks if the given path is a directory or not
+
+int CheckFile(File file); // checks file safety use
+
+void FreeFile(File* file); // frees and destroys a file
 
 #endif // FILES_H

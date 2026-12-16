@@ -130,6 +130,25 @@ int CheckString(String str){
     return 1;
 }
 
+int AppendCharArrayToString(String* str, char* characterArray) {
+    String temp = CreateString(characterArray);
+    if (!CheckString(temp)){
+        printf("Could not allocate memory\n");
+        return 0;
+    }
+
+    if (!AppendToString(str, &temp)){
+        printf("Could not append to string");
+
+        FreeString(&temp);
+        return 0;
+    }
+
+    FreeString(&temp);
+
+    return 1;
+}
+
 int PopLastLetter(String* str){
     if (str->length == 0){
         return 0;
@@ -152,6 +171,73 @@ char GetLetterIn(String* str, size_t index){
 
     return str->content[index];
 
+}
+
+int InsertCharacter(String* str, size_t index, char character){
+    if (index > (str->length)){
+        printf("Index out of range.\n");
+        return 0;
+    }
+
+    if (character == '\0'){
+        return 0;
+    }
+    
+    if (1 > (str->cap - str->length)){
+        str->cap = str->cap + 1 + 64; // 64 as a pad
+
+        char* temp = realloc(str->content, str->cap + 1);
+        if (temp == NULL){
+            printf("Could not allocate memory.\n");
+            return 0;
+        }
+
+        str->content = temp;
+    }
+
+    if (character == '\n'){
+        str->lines++;
+    }
+
+
+    // move all characters forward
+    long currentIndex = (long)str->length;
+    while (currentIndex >= (long)index){
+
+        str->content[currentIndex + 1] = str->content[currentIndex];
+        currentIndex--;
+    }
+    str->content[index] = character;
+    str->length++;
+
+    return 1;
+}
+
+int StringsEqual(String str1, String str2){
+    if (str1.lines != str2.lines || str1.length != str2.length) {
+        return 0;
+    }
+
+    size_t i = 0;
+    while (str2.content[i] != '\0'){
+        if (str1.content[i] != str2.content[i]){
+            return 0;
+        }
+        i++;
+    }
+
+    return 1;
+}
+
+int StringAndCStrEqual(String str1, char *str2){
+    String string2 = CreateString(str2);
+    if (!CheckString(string2)){
+        printf("Could not allocate memory\n");
+        exit(EXIT_FAILURE);
+    }
+    int are_equal = StringsEqual(str1, string2);
+    FreeString(&string2);
+    return are_equal;
 }
 
 int ClearString(String* str){

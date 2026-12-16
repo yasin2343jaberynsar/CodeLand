@@ -1,7 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
+#include <dirent.h>
+#include <string.h>
+#include <sys/types.h>
+#include <sys/stat.h>
 #include "../strings/cdstring.h"
+#include "../lists/lists.h"
 
 typedef struct
 {
@@ -53,6 +58,37 @@ File ReadFile(char* FilePath){
     FileReturn.file = file;
 
     return FileReturn;
+}
+
+StringList ListFiles(char* path){
+    StringList lst = CreateStringList();
+
+    struct dirent *de;
+
+    DIR *dr = opendir(path);
+    if (!dr){
+        printf("Could not open path '%s'\n", path);
+        return lst; // empty list
+    }
+
+    while ((de = readdir(dr)) != NULL) {
+        if (!strcmp(".", de->d_name) || !strcmp("..", de->d_name)){
+            continue;
+        }
+        AddCString(&lst, de->d_name);
+    }
+
+    return lst;
+}
+
+int IsDirectory(char* path){
+    struct stat FilePath;
+
+    if (stat(path, &FilePath) != 0){
+        return 0;
+    }
+
+    return S_ISDIR(FilePath.st_mode);
 }
 
 int CheckFile(File file){

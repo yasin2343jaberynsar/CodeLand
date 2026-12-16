@@ -13,14 +13,16 @@ typedef struct {
     String** data;
 } StringList;
 
-StringList CreateStringList();
+StringList CreateStringList(); // creates a list
 
-void AddString(StringList *list, String* string);
+void AddString(StringList *list, String* string); // adds a string to the list (by address)
 
-void AddStringCopy(StringList *list, String* string);
+void AddStringCopy(StringList *list, String* string); // adds a string to the list (copys first)
 
-StringList SplitString(String string, char splitChar);
+void AddCString(StringList *list, char* string); // adds a char* to a list
 
-void FreeStringList(StringList* stringList);
+StringList SplitString(String string, char splitChar); // splits a string into a list
+
+void FreeStringList(StringList* stringList); // frees the list
 
 #endif // LISTS_H

@@ -16,7 +16,7 @@ extern "C" {
 #include <QObject>
 #include <QDesktopServices>
 #include <QUrl>
-#include <QPainter>
+#include <QScrollArea>
 
 #define URL "https://github.com/yasin2343jaberynsar/CodeLand"
 
@@ -52,6 +52,19 @@ enum Menu {
     MenuHelp = 5
 };
 
+class CodeLandWindow : public QWidget {
+    protected :
+    void resizeEvent(QResizeEvent* event) override {
+        QWidget::resizeEvent(event);
+
+        QWidget *target = this->findChild<QPushButton*>("TransCover");
+        if (target){
+            delete target;
+        }
+    }
+};
+
+
 int main(int argc, char **argv){
 
     int OpenedMenu = MenuClosed;
@@ -74,7 +87,7 @@ int main(int argc, char **argv){
     }
 
     // creating window
-    QWidget* window = new QWidget();
+    CodeLandWindow* window = new CodeLandWindow();
     window->setWindowTitle("CodeLand");
     window->resize(800, 600);
     
@@ -102,20 +115,16 @@ int main(int argc, char **argv){
 
     StringList ButtonNames = CreateStringList();
 
-    String Str1 = CreateString((char*)"File");
-    AddString(&ButtonNames, &Str1);
+    AddCString(&ButtonNames, (char*)"File");
 
-    String Str2 = CreateString((char*)"Edit");
-    AddString(&ButtonNames, &Str2);
+    AddCString(&ButtonNames, (char*)"Edit");
 
-    String Str3 = CreateString((char*)"Selection");
-    AddString(&ButtonNames, &Str3);
+    AddCString(&ButtonNames, (char*)"Selection");
 
-    String Str4 = CreateString((char*)"Terminal");
-    AddString(&ButtonNames, &Str4);
+    AddCString(&ButtonNames, (char*)"Terminal");
 
-    String Str5 = CreateString((char*)"Help");
-    AddString(&ButtonNames, &Str5);
+    AddCString(&ButtonNames, (char*)"Help");
+
     
     // buttons
     String ButtonClassStr = CreateString((char*)"item-top-bar");
@@ -147,29 +156,101 @@ int main(int argc, char **argv){
         TopBarItemsLayout->addWidget(Btn.btn);
 
         QObject::connect(Btn.btn, &QPushButton::clicked, [i, &window, &OpenedMenu](){
+            
             if (i == 0){
-                if (OpenedMenu == MenuFile){
-                    QWidget *target = window->findChild<QWidget*>("FileMenu");
-                    if (target){
-                        delete target;
+                QPushButton *TransparentCover = new QPushButton(window);
+                TransparentCover->setObjectName("TransCover");
+                TransparentCover->setGeometry(0, 0, window->width(), window->height());
+
+                TransparentCover->show();
+
+                QObject::connect(TransparentCover, &QPushButton::clicked, [TransparentCover](){
+                    TransparentCover->deleteLater();
+                });
+
+
+                QWidget *FileMenu = new QWidget(TransparentCover);
+
+                QScrollArea* ScrollArea = new QScrollArea(FileMenu);
+                ScrollArea->setWidgetResizable(1);
+                ScrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
+                int height = (window->height() > (450 + 60)) ? (450) : (window->height() - 60);
+
+                FileMenu->setGeometry(10, 60, 200, height);
+                FileMenu->setObjectName("FileMenu");
+                
+                QWidget *FileMenuContent = new QWidget(FileMenu);
+                FileMenuContent->setObjectName("FileMenuContent");
+
+                QVBoxLayout *FileMenuLayout = new QVBoxLayout(FileMenu);
+                QVBoxLayout *FileMenuContentLayout = new QVBoxLayout(FileMenuContent);
+
+
+                StringList FileMenuButtons = CreateStringList();
+                AddCString(&FileMenuButtons, (char*)"New Text File");
+                AddCString(&FileMenuButtons, (char*)"New File...");
+
+
+                AddCString(&FileMenuButtons, (char*)"Sect");
+
+
+                AddCString(&FileMenuButtons, (char*)"Open File");
+                AddCString(&FileMenuButtons, (char*)"Open Folder");
+
+                AddCString(&FileMenuButtons, (char*)"Sect");
+
+                AddCString(&FileMenuButtons, (char*)"Save");
+                AddCString(&FileMenuButtons, (char*)"Save As...");
+
+
+                String BtnClass = CreateString((char*)"file-item");
+
+                size_t i = 0;
+                while (i < FileMenuButtons.length){
+                    if (StringAndCStrEqual(*FileMenuButtons.data[i], (char*)"Sect")){
+                        QWidget *Splitter = new QWidget(FileMenu);
+
+                        QVBoxLayout *SplitterLayout = new QVBoxLayout(Splitter);
+
+                        SplitterLayout->setContentsMargins(0, 0, 0, 0);
+                        SplitterLayout->setAlignment(Qt::AlignCenter);
+
+                        QWidget *SplitterLine = new QWidget(Splitter);
+                        SplitterLine->setFixedHeight(2);
+                        SplitterLine->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+                        SplitterLine->setProperty("class", "splitter");
+
+                        SplitterLayout->addWidget(SplitterLine);
+
+                        FileMenuContentLayout->addWidget(Splitter);
+                    } else {
+                        Button Btn (FileMenu, *FileMenuButtons.data[i]);
+                        Btn.btn->setFixedHeight(55);
+                        Btn.SetClass(BtnClass);
+
+                        FileMenuContentLayout->addWidget(Btn.btn);
                     }
-                    OpenedMenu = MenuClosed;
-                } else {
-
-                    QWidget *FileMenu = new QWidget();
-                    FileMenu->setParent(window);
-
-                    int height = (window->height() > (450 + 60)) ? (450) : (window->height() - 60);
-
-                    FileMenu->setGeometry(10, 60, 200, height);
-                    FileMenu->setObjectName("FileMenu");
-
-                    OpenedMenu = MenuFile;
-
-                    FileMenu->show();
-                    FileMenu->raise();
+                    i++;
                 }
+
+                FreeString(&BtnClass);
+
+                FreeStringList(&FileMenuButtons);
+
+                FileMenuLayout->addLayout(FileMenuContentLayout);
+
+                ScrollArea->setWidget(FileMenuContent);
+                FileMenuLayout->addWidget(ScrollArea);
+
+                OpenedMenu = MenuFile;
+
+                FileMenu->show();
+                FileMenu->raise();
             }
+            
+            
+            
         });
         
 
@@ -178,13 +259,53 @@ int main(int argc, char **argv){
 
     FreeString(&ButtonClassStr);
 
+    QWidget *MainEditor = new QWidget(window);
+    QHBoxLayout *MainEditorLayout = new QHBoxLayout(MainEditor);
 
+    QWidget *Files = new QWidget(MainEditor);
+    QVBoxLayout *FileLayout = new QVBoxLayout(Files);
+
+    MainEditorLayout->addWidget(Files);
+
+    StringList lst = ListFiles((char*)"./");
+    String BtnClass = CreateString((char*)"file");
+    if (!CheckString(BtnClass)) {
+        printf("Could not allocate memory\n");
+        exit(EXIT_FAILURE);
+    }
+    size_t i = 0;
+    while (i < lst.length){
+
+        String FullPath = CreateString((char*)"./");
+        if (!CheckString(FullPath)){
+            printf("Could not allocate memory\n");
+            exit(EXIT_FAILURE);
+        }
+        if (!AppendCharArrayToString(&FullPath, lst.data[i]->content)){
+            printf("Could not allocate memory\n");
+            exit(EXIT_FAILURE);
+        }
+
+        if (IsDirectory(FullPath.content)){
+            printf("YES\n");
+        } else {
+            printf("NO\n");
+        }
+
+        FreeString(&FullPath);
+
+        Button CurrentFile (Files, *lst.data[i]);
+        CurrentFile.SetClass(BtnClass);
+
+        FileLayout->addWidget(CurrentFile.btn);
+        i++;
+    }
+
+    FreeString(&BtnClass);
+    FreeStringList(&lst);
 
     Layout->addWidget(TopBar);
-    
-
-    Layout->addWidget(new QWidget());
-
+    Layout->addWidget(MainEditor);
     
     // showing window
     window->show();

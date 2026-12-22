@@ -68,16 +68,14 @@ CodeLand is built on a custom C string engine (`cdstring.c`), a custom C file lo
 **Current Status:**
 The file loader is currently slower than Qt's native `QFile` for large files. It reads in 10KB chunks and copies byte-by-byte, which incurs overhead. This is a known performance issue and is slated for optimization in a future update.
 
-The `StringList` currently grows by allocating exactly the needed size (`(length + 1) * sizeof(String*)`) on every reallocation. A future update will introduce a faster, chunk-based capacity strategy to reduce reallocation overhead.
-
 The UI has been updated. Styles are now loaded via the C engine and applied to the Qt shell, and the File menu toggle is in place. The editor is still in very early development, remains buggy, and is not ready for general use.
 ## Planned Features
 
 The following features represent the development goals of CodeLand. Not all of them are implemented yet.
 
 - [ ] Custom editor widget and engine.
-- [ ] Text rendering and editing.
-- [ ] Line numbers.
+- [x] Text rendering and editing.
+- [x] Line numbers.
 - [ ] Cursor movement and navigation.
 - [ ] Text selection.
 - [ ] Undo and redo.

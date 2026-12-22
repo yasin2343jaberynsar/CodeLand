@@ -45,3 +45,11 @@ QPushButton[class="file"] {
     background-color : transparent;
     border-radius: 10px;
 }
+
+QPushButton[class="file"]:hover {
+    background-color : #1A1F2B;
+}
+
+QLabel[class="lbl-warning"] {
+    color: #ffcc00;
+}

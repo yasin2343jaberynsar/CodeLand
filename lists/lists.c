@@ -28,7 +28,7 @@ StringList CreateStringList(){
 
 void AddString(StringList *list, String* string){
     if (list->cap - (list->length * sizeof(String*)) < sizeof(String*)){
-        list->cap = (list->length + 1) * sizeof(String*);
+        list->cap = (list->length + 4) * sizeof(String*);
         String** temp = realloc(list->data, list->cap);
         if (temp == NULL){
             
@@ -46,7 +46,7 @@ void AddString(StringList *list, String* string){
 
 void AddStringCopy(StringList *list, String* string){
     if (list->cap - (list->length * sizeof(String*)) < sizeof(String*)){
-        list->cap = (list->length + 1) * sizeof(String*);
+        list->cap = (list->length + 4) * sizeof(String*);
         String** temp = realloc(list->data, list->cap);
         if (temp == NULL){
             
@@ -72,7 +72,7 @@ void AddStringCopy(StringList *list, String* string){
 
 void AddCString(StringList *list, char* string){
     if (list->cap - (list->length * sizeof(String*)) < sizeof(String*)){
-        list->cap = (list->length + 1) * sizeof(String*);
+        list->cap = (list->length + 4) * sizeof(String*);
         String** temp = realloc(list->data, list->cap);
         if (temp == NULL){
             
@@ -137,4 +137,27 @@ StringList SplitString(String string, char splitChar){
 
     FreeString(&temp);
     return list;
+}
+
+void InsertString(StringList* list, String* string, size_t index){
+    if (list->cap - (list->length * sizeof(String*)) < sizeof(String*)){
+        list->cap = (list->length + 4) * sizeof(String*);
+        String** temp = realloc(list->data, list->cap);
+        if (temp == NULL){
+            
+            printf("\033[31mCould not allocate memory\033[0m\n");
+            exit(EXIT_FAILURE);
+        }
+
+        list->data = temp;
+    }
+
+    long currentIndex = (long)list->length-1;
+    while ((long)currentIndex >= (long)index){
+
+        list->data[currentIndex + 1] = list->data[currentIndex];
+        currentIndex--;
+    }
+    list->data[index] = string;
+    list->length++;
 }

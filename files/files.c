@@ -5,6 +5,7 @@
 #include <string.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#include <unistd.h>
 #include "../strings/cdstring.h"
 #include "../lists/lists.h"
 
@@ -91,6 +92,10 @@ int IsDirectory(char* path){
     return S_ISDIR(FilePath.st_mode);
 }
 
+int Exists(char* path){
+    return (access(path, F_OK) == 0) ? (1) : (0);
+}
+
 int CheckFile(File file){
     if (!CheckString(file.content)){
         return 0;
@@ -111,4 +116,8 @@ void FreeFile(File* file){
     if (file->file != NULL){
         fclose(file->file);
     }
+}
+
+int CreateDirectory(char* path){
+    return (mkdir(path, 0755) == 0) ? (1) : (0);
 }

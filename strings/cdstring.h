@@ -33,10 +33,14 @@ char GetLetterIn(String* str, size_t index); // finds the letter in an index of 
 
 int InsertCharacter(String* str, size_t index, char character); // Inserts a character at an index
 
+int DeleteCharacter(String* str, size_t index); // removes a character in the string
+
 int ClearString(String* str); // Clears the string
 
 int StringsEqual(String str1, String str2); // checks if 2 strings are equal
 
 int StringAndCStrEqual(String str1, char *str2); // checks if a string and a char* are equal (may be slow for large checks)
+
+String IntToString(int value); // converts and Integer to a String
 
 #endif // CDSTRING_H

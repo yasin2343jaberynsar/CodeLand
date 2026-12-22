@@ -213,6 +213,31 @@ int InsertCharacter(String* str, size_t index, char character){
     return 1;
 }
 
+int DeleteCharacter(String* str, size_t index){
+    if (index >= (str->length)){
+        printf("Index out of range.\n");
+        return 0;
+    }
+
+    if (str->content[index] == '\n'){
+        str->lines--;
+    }
+
+    // move all characters forward
+    long currentIndex = (long)str->length;
+    char prevChar = str->content[currentIndex];
+    char temp = str->content[currentIndex];
+    while (currentIndex > (long)index){
+        temp = str->content[currentIndex - 1];
+        str->content[currentIndex - 1] = prevChar;
+        prevChar = temp;
+        currentIndex--;
+    }
+    str->length--;
+
+    return 1;
+}
+
 int StringsEqual(String str1, String str2){
     if (str1.lines != str2.lines || str1.length != str2.length) {
         return 0;
@@ -246,4 +271,10 @@ int ClearString(String* str){
     str->content[0] = '\0';
 
     return 1;
+}
+
+String IntToString(int value){
+    char buffer[32];
+    snprintf(buffer, sizeof(buffer), "%d", value);
+    return CreateString(buffer);
 }

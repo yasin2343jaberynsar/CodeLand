@@ -25,4 +25,6 @@ StringList SplitString(String string, char splitChar); // splits a string into a
 
 void FreeStringList(StringList* stringList); // frees the list
 
+void InsertString(StringList* list, String* string, size_t index); // inserts a string to the list
+
 #endif // LISTS_H

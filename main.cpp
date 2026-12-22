@@ -17,31 +17,13 @@ extern "C" {
 #include <QDesktopServices>
 #include <QUrl>
 #include <QScrollArea>
+#include <QLineEdit>
+#include <QLabel>
+#include <QKeyEvent>
+#include <QMouseEvent>
+#include <QPainter>
 
 #define URL "https://github.com/yasin2343jaberynsar/CodeLand"
-
-class Button {
-    public:
-    QPushButton *btn;
-    
-    Button(QWidget *window, String text) {
-        QString str = QString::fromUtf8(text.content);
-        btn = new QPushButton(str, window);
-
-    };
-    void Text(String text){
-        QString str = QString::fromUtf8(text.content);
-        btn->setText(str);
-    };
-    void SetName(String text){
-        QString str = QString::fromUtf8(text.content);
-        btn->setObjectName(str);
-    };
-    void SetClass(String text){
-        QString ClassName = QString::fromUtf8(text.content);
-        btn->setProperty("class", ClassName);
-    }
-};
 
 enum Menu {
     MenuClosed = 0,
@@ -51,6 +33,11 @@ enum Menu {
     MenuTerminal = 4,
     MenuHelp = 5
 };
+
+typedef struct {
+    QPushButton* Button;
+    int type;
+} FileItem;
 
 class CodeLandWindow : public QWidget {
     protected :
@@ -64,9 +51,123 @@ class CodeLandWindow : public QWidget {
     }
 };
 
+class Editor : public QWidget {
+    private:
+    StringList buffer = CreateStringList(); // dont forget to free
+    size_t currentLine = 1;
+    size_t lineIndex = 0;
+    public:
+    Editor(QWidget* parent = nullptr) : QWidget(parent) {
+        setFocusPolicy(Qt::StrongFocus);
+        AddCString(&buffer, (char*)"");
+    };
+    ~Editor(){
+        FreeStringList(&buffer);
+    };
+    protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        p.fillRect(rect(), QColor("#1e1e1e"));
+        p.setPen(Qt::white);
+        
+        int i = 0;
+        int y = 20;
+
+        while (i < (int)buffer.length){
+            String lineNumber = IntToString(i+1);
+            if (!CheckString(lineNumber)){
+                printf("Fatal : could not render text\n");
+                exit(EXIT_FAILURE);
+            }
+
+            if (!AppendCharArrayToString(&lineNumber, (char*)" - ")){
+                printf("Fatal : could not render text\n");
+                exit(EXIT_FAILURE);
+            }
+
+            if (!AppendToString(&lineNumber, buffer.data[i])){
+                printf("Fatal : could not render text\n");
+                exit(EXIT_FAILURE);
+            }
+
+            QString str = QString::fromUtf8(lineNumber.content);
+            p.drawText(20, y, str);
+            y = y + 20;
+            i++;
+
+            FreeString(&lineNumber);
+        }
+    };
+    void keyPressEvent(QKeyEvent* key) override {
+        QString txt = key->text();
+        if (key->key() == Qt::Key_Enter || key->key() == Qt::Key_Return){
+            currentLine++;
+            String *cutted = (String*)malloc(sizeof(String));
+            *cutted = CreateString((char*)"");
+            size_t i = 0;
+            while (buffer.data[currentLine-2]->content[i + lineIndex] != '\0'){
+                AppendCharToString(cutted, buffer.data[currentLine-2]->content[i + lineIndex]);
+                i++;
+            }
+            buffer.data[currentLine-2]->content[lineIndex] = '\0';
+            buffer.data[currentLine-2]->length = lineIndex;
+            lineIndex = cutted->length;
+            InsertString(&buffer, cutted, currentLine-1);
+
+
+        } else if (key->key() == Qt::Key_Left) {
+            if (!(currentLine == 1 && lineIndex == 0)) {
+                if (lineIndex == 0){
+                    currentLine--;
+                    lineIndex = buffer.data[currentLine-1]->length;
+                } else if (lineIndex > 0){
+                    lineIndex--;
+                }
+            }
+        } else if (key->key() == Qt::Key_Right) {
+            if (!(currentLine == buffer.length && lineIndex == buffer.data[currentLine-1]->length)) {
+                if (lineIndex < buffer.data[currentLine-1]->length){
+                    lineIndex++;
+                } else if (lineIndex == buffer.data[currentLine-1]->length){
+                    currentLine++;
+                    lineIndex = 0;
+                }
+            }
+        } else if (key->key() == Qt::Key_Down) {
+            if (!(currentLine == buffer.length)) {
+                currentLine++;
+                lineIndex = buffer.data[currentLine - 1]->length;
+            }
+        } else if (key->key() == Qt::Key_Up) {
+            if (!(currentLine == 1)) {
+                currentLine--;
+                lineIndex = buffer.data[currentLine - 1]->length;
+            }
+        } else if (key->key() == Qt::Key_Backspace) {
+            if (!(currentLine == 1 && lineIndex == 0)){
+                if (lineIndex == 0) {
+                    if (buffer.data[currentLine-1]->length > 0){
+
+                    }
+                }
+                DeleteCharacter(buffer.data[currentLine-1], lineIndex-1);
+                lineIndex--;
+            }
+        } else if (!txt.isEmpty() && txt != "\n"){
+            QByteArray b = txt.toUtf8();
+
+            InsertCharacter(buffer.data[currentLine-1], lineIndex, b.at(0));
+            lineIndex++;
+            fflush(stdout);
+        }
+        
+        update();
+    };
+    void mousePressEvent(QMouseEvent* mouse) override { };
+
+};
 
 int main(int argc, char **argv){
-
     int OpenedMenu = MenuClosed;
 
     // creating the QApplication instance
@@ -149,13 +250,12 @@ int main(int argc, char **argv){
 
     
     for (int i=0; i<ButtonNames.length; i++){
-        Button Btn (TopBar, *ButtonNames.data[i]);
-        Btn.SetClass(ButtonClassStr);
-        Btn.SetName(*ButtonNames.data[i]);
-        Btn.btn->setMaximumWidth(120);
-        TopBarItemsLayout->addWidget(Btn.btn);
+        QPushButton *Btn = new QPushButton(QString::fromUtf8(ButtonNames.data[i]->content), TopBar);
+        Btn->setProperty("class", "item-top-bar");
+        Btn->setMaximumWidth(120);
+        TopBarItemsLayout->addWidget(Btn);
 
-        QObject::connect(Btn.btn, &QPushButton::clicked, [i, &window, &OpenedMenu](){
+        QObject::connect(Btn, &QPushButton::clicked, [i, window, &OpenedMenu](){
             
             if (i == 0){
                 QPushButton *TransparentCover = new QPushButton(window);
@@ -190,6 +290,7 @@ int main(int argc, char **argv){
                 StringList FileMenuButtons = CreateStringList();
                 AddCString(&FileMenuButtons, (char*)"New Text File");
                 AddCString(&FileMenuButtons, (char*)"New File...");
+                AddCString(&FileMenuButtons, (char*)"Create New Directory");
 
 
                 AddCString(&FileMenuButtons, (char*)"Sect");
@@ -225,11 +326,225 @@ int main(int argc, char **argv){
 
                         FileMenuContentLayout->addWidget(Splitter);
                     } else {
-                        Button Btn (FileMenu, *FileMenuButtons.data[i]);
-                        Btn.btn->setFixedHeight(55);
-                        Btn.SetClass(BtnClass);
+                        QPushButton *Btn = new QPushButton(QString::fromUtf8(FileMenuButtons.data[i]->content), FileMenu);
+                        Btn->setFixedHeight(55);
+                        Btn->setProperty("class", QString::fromUtf8(BtnClass.content));
 
-                        FileMenuContentLayout->addWidget(Btn.btn);
+                        QObject::connect(Btn, &QPushButton::clicked, [i, window](){
+                            if (i == 0){
+                                // Create text file
+                                CodeLandWindow* window2 = new CodeLandWindow();
+                                window2->setFixedSize(450, 350);
+                                window2->setWindowTitle("Choose File Name...");
+                                
+                                QVBoxLayout *TempLayout = new QVBoxLayout(window2);
+
+                                TempLayout->setAlignment(Qt::AlignCenter);
+
+                                QLineEdit *FileName = new QLineEdit(window2);
+                                FileName->setPlaceholderText("Enter file name...");
+                            
+                                QPushButton *SubmitButton = new QPushButton("Create", window2);
+
+                                QLabel *warning = new QLabel("This file already exists", window2);
+                                warning->setProperty("class", "lbl-warning");
+                                warning->hide();
+
+                                QObject::connect(SubmitButton, &QPushButton::clicked, [FileName, warning, window, window2](){
+                                    QByteArray Local8Bit = FileName->text().toLocal8Bit();
+                                    String path = CreateString((char*)"./");
+                                    if (!CheckString(path)) {
+                                        printf("Could not allocate memory\n");
+                                        exit(EXIT_FAILURE);
+                                    }
+
+                                    if (!AppendCharArrayToString(&path, (char*)Local8Bit.data())){
+                                        printf("Could not allocate memory");
+                                        exit(EXIT_FAILURE);
+                                    }
+
+                                    if (!AppendCharArrayToString(&path, (char*)".txt")){
+                                        printf("Could not allocate memory");
+                                        exit(EXIT_FAILURE);
+                                    }
+
+                                    if (!Exists(path.content)){
+                                        // make the file
+                                        warning->hide();
+
+                                        FILE *fptr;
+                                        fptr = fopen(path.content, "w"); // create file
+
+                                        QString str = FileName->text() + ".txt";
+
+                                        QWidget *target = window->findChild<QWidget*>("fileListContent");
+                                        if (target){
+                                            QVBoxLayout *targetLayout = target->findChild<QVBoxLayout*>("fileListContentLayout");
+                                            if (targetLayout){
+                                                QPushButton *NewBtn = new QPushButton(str, target);
+                                                NewBtn->setProperty("class", "file");
+                                                NewBtn->setFixedHeight(30);
+                                                targetLayout->addWidget(NewBtn);
+                                            }
+
+                                        }
+
+                                        fclose(fptr);
+
+                                        delete window2;
+                                    } else {
+                                        warning->show();
+                                    }
+
+                                    FreeString(&path);
+                                });
+
+                                TempLayout->addWidget(FileName);
+                                TempLayout->addWidget(SubmitButton);
+                                TempLayout->addWidget(warning);
+
+                                window2->show();
+                            } else if (i == 1) {
+                                // Create file
+                                CodeLandWindow* window2 = new CodeLandWindow();
+                                window2->setFixedSize(450, 350);
+                                window2->setWindowTitle("Choose File Name...");
+                                
+                                QVBoxLayout *TempLayout = new QVBoxLayout(window2);
+
+                                TempLayout->setAlignment(Qt::AlignCenter);
+
+                                QLineEdit *FileName = new QLineEdit(window2);
+                                FileName->setPlaceholderText("Enter file name...");
+                            
+                                QPushButton *SubmitButton = new QPushButton("Create", window2);
+
+                                QLabel *warning = new QLabel("This file already exists", window2);
+                                warning->setProperty("class", "lbl-warning");
+                                warning->hide();
+
+                                QObject::connect(SubmitButton, &QPushButton::clicked, [FileName, warning, window, window2](){
+                                    QByteArray Local8Bit = FileName->text().toLocal8Bit();
+                                    String path = CreateString((char*)"./");
+                                    if (!CheckString(path)) {
+                                        printf("Could not allocate memory\n");
+                                        exit(EXIT_FAILURE);
+                                    }
+
+                                    if (!AppendCharArrayToString(&path, (char*)Local8Bit.data())){
+                                        printf("Could not allocate memory");
+                                        exit(EXIT_FAILURE);
+                                    }
+
+                                    if (!Exists(path.content)){
+                                        // make the file
+                                        warning->hide();
+
+                                        FILE *fptr;
+                                        fptr = fopen(path.content, "w"); // create file
+
+                                        QString str = FileName->text();
+
+                                        QWidget *target = window->findChild<QWidget*>("fileListContent");
+                                        if (target){
+                                            QVBoxLayout *targetLayout = target->findChild<QVBoxLayout*>("fileListContentLayout");
+                                            if (targetLayout){
+                                                QPushButton *NewBtn = new QPushButton(str, target);
+                                                NewBtn->setProperty("class", "file");
+                                                NewBtn->setFixedHeight(30);
+                                                targetLayout->addWidget(NewBtn);
+                                            }
+
+                                        }
+
+                                        fclose(fptr);
+
+                                        delete window2;
+                                    } else {
+                                        warning->show();
+                                    }
+
+                                    FreeString(&path);
+                                });
+
+                                TempLayout->addWidget(FileName);
+                                TempLayout->addWidget(SubmitButton);
+                                TempLayout->addWidget(warning);
+
+                                window2->show();
+                            } if (i == 2) {
+                                CodeLandWindow* window2 = new CodeLandWindow();
+                                window2->setFixedSize(450, 350);
+                                window2->setWindowTitle("Choose Directory Name...");
+                                
+                                QVBoxLayout *TempLayout = new QVBoxLayout(window2);
+
+                                TempLayout->setAlignment(Qt::AlignCenter);
+
+                                QLineEdit *FileName = new QLineEdit(window2);
+                                FileName->setPlaceholderText("Enter Directory name...");
+                            
+                                QPushButton *SubmitButton = new QPushButton("Create", window2);
+
+                                QLabel *warning = new QLabel("This directory already exists", window2);
+                                warning->setProperty("class", "lbl-warning");
+                                warning->hide();
+
+                                QObject::connect(SubmitButton, &QPushButton::clicked, [FileName, warning, window, window2](){
+                                    QByteArray Local8Bit = FileName->text().toLocal8Bit();
+                                    String path = CreateString((char*)"./");
+                                    if (!CheckString(path)) {
+                                        printf("Could not allocate memory\n");
+                                        exit(EXIT_FAILURE);
+                                    }
+
+                                    if (!AppendCharArrayToString(&path, (char*)Local8Bit.data())){
+                                        printf("Could not allocate memory");
+                                        exit(EXIT_FAILURE);
+                                    }
+
+                                    if (!Exists(path.content)){
+                                        // make the file
+                                        warning->hide();
+
+                                        if (!CreateDirectory(path.content)){
+                                            warning->setText("Could not create directory");
+                                            warning->show();
+                                        } else {
+
+                                            QString str = FileName->text();
+
+                                            QWidget *target = window->findChild<QWidget*>("fileListContent");
+                                            if (target){
+                                                QVBoxLayout *targetLayout = target->findChild<QVBoxLayout*>("fileListContentLayout");
+                                                if (targetLayout){
+                                                    QPushButton *NewBtn = new QPushButton(str, target);
+                                                    NewBtn->setProperty("class", "file");
+                                                    NewBtn->setFixedHeight(30);
+                                                    targetLayout->addWidget(NewBtn);
+                                                }
+
+                                            }
+                                        }
+
+                                        delete window2;
+                                    } else {
+                                        warning->setText("This directory already exists");
+                                        warning->show();
+                                    }
+
+                                    FreeString(&path);
+                                });
+
+                                TempLayout->addWidget(FileName);
+                                TempLayout->addWidget(SubmitButton);
+                                TempLayout->addWidget(warning);
+
+                                window2->show();
+                            }
+                        });
+
+                        FileMenuContentLayout->addWidget(Btn);
                     }
                     i++;
                 }
@@ -248,9 +563,6 @@ int main(int argc, char **argv){
                 FileMenu->show();
                 FileMenu->raise();
             }
-            
-            
-            
         });
         
 
@@ -263,17 +575,26 @@ int main(int argc, char **argv){
     QHBoxLayout *MainEditorLayout = new QHBoxLayout(MainEditor);
 
     QWidget *Files = new QWidget(MainEditor);
+
     QVBoxLayout *FileLayout = new QVBoxLayout(Files);
 
-    MainEditorLayout->addWidget(Files);
+    QScrollArea *FilesScroll = new QScrollArea(Files);
+    FilesScroll->setWidgetResizable(1);
+    FilesScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
+    QWidget *FilesContent = new QWidget();
+    FilesContent->setObjectName("fileListContent");
+    QVBoxLayout *FileContentLayout = new QVBoxLayout(FilesContent);
+    FileContentLayout->setObjectName("fileListContentLayout");
+    FileContentLayout->setSizeConstraint(QLayout::SetMinAndMaxSize);
+
+
+    MainEditorLayout->addWidget(Files, 1);
 
     StringList lst = ListFiles((char*)"./");
-    String BtnClass = CreateString((char*)"file");
-    if (!CheckString(BtnClass)) {
-        printf("Could not allocate memory\n");
-        exit(EXIT_FAILURE);
-    }
+
     size_t i = 0;
+    int isDir = 0;
     while (i < lst.length){
 
         String FullPath = CreateString((char*)"./");
@@ -286,23 +607,51 @@ int main(int argc, char **argv){
             exit(EXIT_FAILURE);
         }
 
-        if (IsDirectory(FullPath.content)){
-            printf("YES\n");
-        } else {
-            printf("NO\n");
-        }
+        isDir = IsDirectory(FullPath.content);
 
         FreeString(&FullPath);
 
-        Button CurrentFile (Files, *lst.data[i]);
-        CurrentFile.SetClass(BtnClass);
+        QPushButton *CurrentFile = new QPushButton(QString::fromUtf8(lst.data[i]->content), FilesContent);
+        CurrentFile->setFixedHeight(30);
+        CurrentFile->setProperty("class", "file");
 
-        FileLayout->addWidget(CurrentFile.btn);
+        QObject::connect(CurrentFile, &QPushButton::clicked, [CurrentFile, isDir](){
+            if (!isDir){
+                QByteArray pathArray = CurrentFile->text().toUtf8();
+                char* path = pathArray.data();
+                File ToCat = ReadFile(path);
+                if (!CheckFile(ToCat)) {
+                    printf("Could not open the file\n");
+                    exit(EXIT_FAILURE);
+                } else {
+
+                    printf("%s\n", ToCat.content.content);
+
+                    FreeFile(&ToCat);
+                }
+            } else {
+                // StringList DirectoryContent = ListFiles("");
+            }
+        });
+
+        FileContentLayout->addWidget(CurrentFile);
+        FreeString(&FullPath);
         i++;
     }
 
-    FreeString(&BtnClass);
+
+    FilesScroll->setWidget(FilesContent);
+    FileLayout->addWidget(FilesScroll);
+
     FreeStringList(&lst);
+
+    QWidget *Renderer = new QWidget(MainEditor);
+    QVBoxLayout *RendererLayout = new QVBoxLayout(Renderer);
+    Editor *TextEditor = new Editor(Renderer);
+
+    RendererLayout->addWidget(TextEditor);
+    MainEditorLayout->addWidget(Renderer, 3);
+
 
     Layout->addWidget(TopBar);
     Layout->addWidget(MainEditor);

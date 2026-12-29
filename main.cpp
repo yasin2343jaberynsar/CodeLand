@@ -117,7 +117,7 @@ class Editor : public QWidget {
         QFontMetrics fm (lineNumberFont);
         QFontMetrics lfm (lineFont);
 
-        while (actualLine < lastVisibleLine){
+        while (actualLine < lastVisibleLine+1){
             if (!CheckString(*buffer.data[i])){
                 i++;
                 continue;

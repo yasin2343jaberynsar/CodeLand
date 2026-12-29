@@ -27,8 +27,8 @@ StringList CreateStringList(){
 }
 
 void AddString(StringList *list, String* string){
-    if (list->cap - (list->length * sizeof(String*)) < sizeof(String*)){
-        list->cap = (list->length + 4) * sizeof(String*);
+    if (list->cap - ((list->length + 1) * sizeof(String*)) < sizeof(String*)){
+        list->cap = ((list->length + 1) + 4) * sizeof(String*);
         String** temp = realloc(list->data, list->cap);
         if (temp == NULL){
             
@@ -45,8 +45,8 @@ void AddString(StringList *list, String* string){
 }
 
 void AddStringCopy(StringList *list, String* string){
-    if (list->cap - (list->length * sizeof(String*)) < sizeof(String*)){
-        list->cap = (list->length + 4) * sizeof(String*);
+    if (list->cap - ((list->length + 1) * sizeof(String*)) < sizeof(String*)){
+        list->cap = ((list->length + 1) + 4) * sizeof(String*);
         String** temp = realloc(list->data, list->cap);
         if (temp == NULL){
             
@@ -71,8 +71,8 @@ void AddStringCopy(StringList *list, String* string){
 }
 
 void AddCString(StringList *list, char* string){
-    if (list->cap - (list->length * sizeof(String*)) < sizeof(String*)){
-        list->cap = (list->length + 4) * sizeof(String*);
+    if (list->cap - ((list->length + 1) * sizeof(String*)) < sizeof(String*)){
+        list->cap = ((list->length + 1) + 4) * sizeof(String*);
         String** temp = realloc(list->data, list->cap);
         if (temp == NULL){
             
@@ -140,8 +140,8 @@ StringList SplitString(String string, char splitChar){
 }
 
 void InsertString(StringList* list, String* string, size_t index){
-    if (list->cap - (list->length * sizeof(String*)) < sizeof(String*)){
-        list->cap = (list->length + 4) * sizeof(String*);
+    if (list->cap - ((list->length + 1) * sizeof(String*)) < sizeof(String*)){
+        list->cap = ((list->length + 1) + 4) * sizeof(String*);
         String** temp = realloc(list->data, list->cap);
         if (temp == NULL){
             
@@ -152,7 +152,7 @@ void InsertString(StringList* list, String* string, size_t index){
         list->data = temp;
     }
 
-    long currentIndex = (long)list->length-1;
+    long currentIndex = (long)list->length-1; // start from the letter behind the waiting index
     while ((long)currentIndex >= (long)index){
 
         list->data[currentIndex + 1] = list->data[currentIndex];
@@ -160,4 +160,15 @@ void InsertString(StringList* list, String* string, size_t index){
     }
     list->data[index] = string;
     list->length++;
+}
+
+void DeleteString(StringList* list, size_t index){
+    long currentIndex = index;
+    String* deleted = list->data[index];
+    while (currentIndex < (long)list->length-1){
+        list->data[currentIndex] = list->data[currentIndex+1];
+        currentIndex++;
+    }
+    FreeString(deleted);
+    list->length--;
 }

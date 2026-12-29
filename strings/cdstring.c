@@ -131,6 +131,7 @@ int CheckString(String str){
 }
 
 int AppendCharArrayToString(String* str, char* characterArray) {
+
     String temp = CreateString(characterArray);
     if (!CheckString(temp)){
         printf("Could not allocate memory\n");

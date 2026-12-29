@@ -27,4 +27,6 @@ void FreeStringList(StringList* stringList); // frees the list
 
 void InsertString(StringList* list, String* string, size_t index); // inserts a string to the list
 
+void DeleteString(StringList* list, size_t index); // delete a string from the list
+
 #endif // LISTS_H

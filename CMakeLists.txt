@@ -16,6 +16,7 @@ qt_add_executable(CodeLand
     strings/cdstring.c
     files/files.c
     lists/lists.c
+    syntax-highlighting/c-syntax.c
 )
 
 target_link_libraries(CodeLand PRIVATE Qt6::Widgets)

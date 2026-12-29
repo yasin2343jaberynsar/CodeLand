@@ -8,9 +8,10 @@
 
 size_t CharacterArrayLength(char* string); // calculates the length of a char*
 
+
 typedef struct {
     size_t length;
-    int lines; // for calculating line numbers faster
+    size_t lines; // for calculating line numbers faster
     size_t cap;
     char* content;
 } String; // main String system

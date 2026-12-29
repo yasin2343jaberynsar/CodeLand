@@ -2,9 +2,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 extern "C" {
-    #include <strings/cdstring.h>
-    #include <files/files.h>
-    #include <lists/lists.h>
+    #include "strings/cdstring.h"
+    #include "files/files.h"
+    #include "lists/lists.h"
+    #include "syntax-highlighting/c-syntax.h"
 }
 
 // QT Includes
@@ -22,6 +23,7 @@ extern "C" {
 #include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QScrollBar>
 
 #define URL "https://github.com/yasin2343jaberynsar/CodeLand"
 
@@ -53,13 +55,31 @@ class CodeLandWindow : public QWidget {
 
 class Editor : public QWidget {
     private:
-    StringList buffer = CreateStringList(); // dont forget to free
+    StringList buffer = CreateStringList();
     size_t currentLine = 1;
     size_t lineIndex = 0;
+    QScrollArea* scrollBar;
     public:
-    Editor(QWidget* parent = nullptr) : QWidget(parent) {
+    Editor(QScrollArea* scroll, QWidget* parent = nullptr) : QWidget(parent) {
         setFocusPolicy(Qt::StrongFocus);
         AddCString(&buffer, (char*)"");
+        scrollBar = scroll;
+    };
+    void SetBuffer(String NewBuffer) {
+        // load new buffer
+        FreeStringList(&buffer);
+        if (NewBuffer.length == 0){
+            StringList buffer = CreateStringList(); // dont forget to free
+            AddCString(&buffer, (char*)"");
+        
+        } else {
+            buffer = SplitString(NewBuffer, '\n');
+        }
+        this->setMinimumHeight(buffer.length * 20);
+        currentLine = 1;
+        lineIndex = 0;
+
+        update();
     };
     ~Editor(){
         FreeStringList(&buffer);
@@ -67,33 +87,109 @@ class Editor : public QWidget {
     protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
-        p.fillRect(rect(), QColor("#1e1e1e"));
-        p.setPen(Qt::white);
+
+    
+        int scrollY = scrollBar->verticalScrollBar()->value();
+        int visibleHeight = scrollBar->viewport()->height();
+        int scrollX = scrollBar->horizontalScrollBar()->value();
+
+        int firstVisibleLine = scrollY / 20;
+        int lastVisibleLine = firstVisibleLine + (visibleHeight / 20);
+
+        if (visibleHeight / 20 >= buffer.length) {
+            firstVisibleLine = 0; // show all
+            lastVisibleLine = buffer.length;
+        }
         
-        int i = 0;
+
+        int i = firstVisibleLine;
+        int actualLine = i+1;
         int y = 20;
 
-        while (i < (int)buffer.length){
-            String lineNumber = IntToString(i+1);
+        p.fillRect(rect(), QColor("#1e1e1e"));
+        p.setPen(Qt::white);
+
+        p.fillRect(QRect(0, scrollY, 70, visibleHeight), QColor("#171717"));
+
+        QFont lineNumberFont("Monospace", 12); // family, point size
+        lineNumberFont.setBold(1);
+        QFont lineFont("Monospace", 12);
+        QFontMetrics fm (lineNumberFont);
+        QFontMetrics lfm (lineFont);
+
+        while (actualLine < lastVisibleLine){
+            if (!CheckString(*buffer.data[i])){
+                i++;
+                continue;
+            }
+            String lineNumber = IntToString(actualLine);
             if (!CheckString(lineNumber)){
                 printf("Fatal : could not render text\n");
                 exit(EXIT_FAILURE);
             }
 
-            if (!AppendCharArrayToString(&lineNumber, (char*)" - ")){
-                printf("Fatal : could not render text\n");
-                exit(EXIT_FAILURE);
-            }
-
-            if (!AppendToString(&lineNumber, buffer.data[i])){
-                printf("Fatal : could not render text\n");
-                exit(EXIT_FAILURE);
-            }
-
             QString str = QString::fromUtf8(lineNumber.content);
-            p.drawText(20, y, str);
+            QString prefix = QString::fromUtf8(buffer.data[i]->content, lineIndex);
+
+            QString lineQString = QString::fromUtf8(buffer.data[i]->content);
+            if (currentLine == i+1){
+                p.fillRect(QRect(90 + lfm.horizontalAdvance(prefix), (currentLine - 1) * 20, 2, 20), QColor("#ffffff"));
+            }
+            p.setFont(lineNumberFont);
+            int width = 0;
+            size_t charIndex = 0;
+            while (lineNumber.content[charIndex] != '\0'){
+
+                width = width + fm.horizontalAdvance(lineNumber.content[charIndex]);
+                charIndex++;
+
+            }
+        
+            p.drawText(35 - width/2 - scrollX, y + scrollY, str);
+            p.setFont(lineFont);
+
+            Tokens tokenized = TokenizeLine(*buffer.data[i]);
+            if (tokenized.length == 0) {
+                p.drawText(90 - scrollX, y + scrollY, lineQString);
+
+            } else {
+                size_t j = 0;
+                size_t strI = 0;
+                int w = 0;
+                while (j < tokenized.length){
+                    if (tokenized.tokens[j].start_index > strI){
+                        p.setPen(Qt::white);
+                        QString part = lineQString.mid(strI, tokenized.tokens[j].start_index - strI);
+                        p.drawText(90 + w - scrollX, y + scrollY, part);
+                        w = w + lfm.horizontalAdvance(part);
+                        strI = tokenized.tokens[j].start_index;
+                        continue;
+                    }
+
+                    if (tokenized.tokens[j].start_index == strI){
+                        p.setPen(QColor(tokenized.tokens[j].color));
+                        QString part = lineQString.mid(strI, (tokenized.tokens[j].end_index - strI + 1));
+                        p.drawText(90 + w - scrollX, y + scrollY, part);
+                        w = w + lfm.horizontalAdvance(part);
+                        strI = tokenized.tokens[j].end_index+1;
+                    }
+
+                    
+                    j++;
+                }
+                if (strI < lineQString.length()){
+                    p.setPen(Qt::white);
+                    QString part = lineQString.mid(strI, lineQString.length());
+                    p.drawText(90 + w - scrollX, y + scrollY, part);
+
+                }
+            }
+            p.setPen(Qt::white);
+
+            free(tokenized.tokens);
             y = y + 20;
             i++;
+            actualLine++;
 
             FreeString(&lineNumber);
         }
@@ -113,6 +209,7 @@ class Editor : public QWidget {
             buffer.data[currentLine-2]->length = lineIndex;
             lineIndex = cutted->length;
             InsertString(&buffer, cutted, currentLine-1);
+            this->setMinimumHeight(buffer.length * 20);
 
 
         } else if (key->key() == Qt::Key_Left) {
@@ -147,11 +244,23 @@ class Editor : public QWidget {
             if (!(currentLine == 1 && lineIndex == 0)){
                 if (lineIndex == 0) {
                     if (buffer.data[currentLine-1]->length > 0){
+                        AppendToString(buffer.data[currentLine-2], buffer.data[currentLine-1]);
+                        DeleteString(&buffer, currentLine-1);
+                        currentLine--;
+                        lineIndex = buffer.data[currentLine-1]->length;
 
+                    } else {
+                        DeleteString(&buffer, currentLine-1);
+                        currentLine--;
+                        lineIndex = buffer.data[currentLine-1]->length;
                     }
+                    
+                    this->setMinimumHeight(buffer.length * 20);
+
+                } else {
+                    DeleteCharacter(buffer.data[currentLine-1], lineIndex-1);
+                    lineIndex--;
                 }
-                DeleteCharacter(buffer.data[currentLine-1], lineIndex-1);
-                lineIndex--;
             }
         } else if (!txt.isEmpty() && txt != "\n"){
             QByteArray b = txt.toUtf8();
@@ -591,6 +700,18 @@ int main(int argc, char **argv){
 
     MainEditorLayout->addWidget(Files, 1);
 
+    QWidget *Renderer = new QWidget(MainEditor);
+    QVBoxLayout *RendererLayout = new QVBoxLayout(Renderer);
+
+    QScrollArea* TextScroll = new QScrollArea(MainEditor);
+    TextScroll->setWidgetResizable(true);
+    TextScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    Editor *TextEditor = new Editor(TextScroll);
+    TextScroll->setWidget(TextEditor);
+
+    RendererLayout->addWidget(TextScroll);
+    MainEditorLayout->addWidget(Renderer, 3);
+
     StringList lst = ListFiles((char*)"./");
 
     size_t i = 0;
@@ -615,7 +736,7 @@ int main(int argc, char **argv){
         CurrentFile->setFixedHeight(30);
         CurrentFile->setProperty("class", "file");
 
-        QObject::connect(CurrentFile, &QPushButton::clicked, [CurrentFile, isDir](){
+        QObject::connect(CurrentFile, &QPushButton::clicked, [CurrentFile, isDir, &TextEditor](){
             if (!isDir){
                 QByteArray pathArray = CurrentFile->text().toUtf8();
                 char* path = pathArray.data();
@@ -625,7 +746,7 @@ int main(int argc, char **argv){
                     exit(EXIT_FAILURE);
                 } else {
 
-                    printf("%s\n", ToCat.content.content);
+                    TextEditor->SetBuffer(ToCat.content);
 
                     FreeFile(&ToCat);
                 }
@@ -644,13 +765,6 @@ int main(int argc, char **argv){
     FileLayout->addWidget(FilesScroll);
 
     FreeStringList(&lst);
-
-    QWidget *Renderer = new QWidget(MainEditor);
-    QVBoxLayout *RendererLayout = new QVBoxLayout(Renderer);
-    Editor *TextEditor = new Editor(Renderer);
-
-    RendererLayout->addWidget(TextEditor);
-    MainEditorLayout->addWidget(Renderer, 3);
 
 
     Layout->addWidget(TopBar);

@@ -654,7 +654,6 @@ int main(int argc, char **argv){
 
                                 window2->show();
                             } else if (i == 4) {
-                                printf("CLICKED!!\n");
                                 QString FileName = QFileDialog::getOpenFileName(window, "Open File", "", "C Files (*.c *.h);;All Files (*)");
                                 if (!FileName.isEmpty()){
                                     QByteArray ba = FileName.toUtf8();

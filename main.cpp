@@ -24,6 +24,7 @@ extern "C" {
 #include <QMouseEvent>
 #include <QPainter>
 #include <QScrollBar>
+#include <QFileDialog>
 
 #define URL "https://github.com/yasin2343jaberynsar/CodeLand"
 
@@ -275,6 +276,8 @@ class Editor : public QWidget {
     void mousePressEvent(QMouseEvent* mouse) override { };
 
 };
+
+Editor *TextEditor;
 
 int main(int argc, char **argv){
     int OpenedMenu = MenuClosed;
@@ -581,7 +584,7 @@ int main(int argc, char **argv){
                                 TempLayout->addWidget(warning);
 
                                 window2->show();
-                            } if (i == 2) {
+                            } else if (i == 2) {
                                 CodeLandWindow* window2 = new CodeLandWindow();
                                 window2->setFixedSize(450, 350);
                                 window2->setWindowTitle("Choose Directory Name...");
@@ -650,6 +653,24 @@ int main(int argc, char **argv){
                                 TempLayout->addWidget(warning);
 
                                 window2->show();
+                            } else if (i == 4) {
+                                printf("CLICKED!!\n");
+                                QString FileName = QFileDialog::getOpenFileName(window, "Open File", "", "C Files (*.c *.h);;All Files (*)");
+                                if (!FileName.isEmpty()){
+                                    QByteArray ba = FileName.toUtf8();
+                                    char* path = ba.data();
+
+                                    File ToCat = ReadFile(path);
+                                    if (!CheckFile(ToCat)) {
+                                        printf("Could not open the file\n");
+                                        exit(EXIT_FAILURE);
+                                    } else {
+
+                                        TextEditor->SetBuffer(ToCat.content);
+
+                                        FreeFile(&ToCat);
+                                    }
+                                }
                             }
                         });
 
@@ -706,7 +727,7 @@ int main(int argc, char **argv){
     QScrollArea* TextScroll = new QScrollArea(MainEditor);
     TextScroll->setWidgetResizable(true);
     TextScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    Editor *TextEditor = new Editor(TextScroll);
+    TextEditor = new Editor(TextScroll);
     TextScroll->setWidget(TextEditor);
 
     RendererLayout->addWidget(TextScroll);
@@ -736,7 +757,7 @@ int main(int argc, char **argv){
         CurrentFile->setFixedHeight(30);
         CurrentFile->setProperty("class", "file");
 
-        QObject::connect(CurrentFile, &QPushButton::clicked, [CurrentFile, isDir, &TextEditor](){
+        QObject::connect(CurrentFile, &QPushButton::clicked, [CurrentFile, isDir](){
             if (!isDir){
                 QByteArray pathArray = CurrentFile->text().toUtf8();
                 char* path = pathArray.data();

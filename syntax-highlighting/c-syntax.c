@@ -134,7 +134,6 @@ Tokens TokenizeLine(String line){
             }
             digitIndex--;
             if (start != -1){
-                printf("sh\n");
                 if (cap <= (tokens.length + 1) * sizeof(Token)){
                     cap = cap + (2 * sizeof(Token));
                     Tokens temp = { tokens.length+1, realloc(tokens.tokens, cap) };

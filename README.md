@@ -73,13 +73,13 @@ The UI has been updated. Styles are now loaded via the C engine and applied to t
 
 The following features represent the development goals of CodeLand. Not all of them are implemented yet.
 
-- [ ] Custom editor widget and engine.
+- [x] Custom editor widget and engine.
 - [x] Text rendering and editing.
 - [x] Line numbers.
-- [ ] Cursor movement and navigation.
+- [x] Cursor movement and navigation.
 - [ ] Text selection.
 - [ ] Undo and redo.
-- [ ] Syntax highlighting.
+- [x] Syntax highlighting.
 - [ ] Multiple open files.
 - [ ] File management and project navigation.
 - [ ] Customizable themes and appearance.

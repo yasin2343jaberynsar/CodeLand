@@ -55,22 +55,26 @@ class CodeLandWindow : public QWidget {
 };
 
 class Editor : public QWidget {
-    private:
+    public:
     StringList buffer = CreateStringList();
     size_t currentLine = 1;
     size_t lineIndex = 0;
     QScrollArea* scrollBar;
-    public:
+    String FilePath = CreateString((char*)"Untitled.c");
+
     Editor(QScrollArea* scroll, QWidget* parent = nullptr) : QWidget(parent) {
         setFocusPolicy(Qt::StrongFocus);
         AddCString(&buffer, (char*)"");
         scrollBar = scroll;
     };
-    void SetBuffer(String NewBuffer) {
+    void SetBuffer(String NewBuffer, char* path) {
         // load new buffer
         FreeStringList(&buffer);
+        FreeString(&FilePath);
+        FilePath = CreateString(path);
+
         if (NewBuffer.length == 0){
-            StringList buffer = CreateStringList(); // dont forget to free
+            buffer = CreateStringList();
             AddCString(&buffer, (char*)"");
         
         } else {
@@ -84,6 +88,7 @@ class Editor : public QWidget {
     };
     ~Editor(){
         FreeStringList(&buffer);
+        FreeString(&FilePath);
     };
     protected:
     void paintEvent(QPaintEvent*) override {
@@ -496,6 +501,19 @@ int main(int argc, char **argv){
                                                 QPushButton *NewBtn = new QPushButton(str, target);
                                                 NewBtn->setProperty("class", "file");
                                                 NewBtn->setFixedHeight(30);
+                                                QObject::connect(NewBtn, &QPushButton::clicked, [NewBtn](){
+                                                    QByteArray pathArray = NewBtn->text().toUtf8();
+                                                    char* path = pathArray.data();
+                                                    File ToCat = ReadFile(path);
+                                                    if (!CheckFile(ToCat)) {
+                                                        printf("Could not open the file\n");
+                                                    } else {
+
+                                                        TextEditor->SetBuffer(ToCat.content, path);
+                                                        FreeFile(&ToCat);
+                                                    }
+
+                                                });
                                                 targetLayout->addWidget(NewBtn);
                                             }
 
@@ -564,6 +582,20 @@ int main(int argc, char **argv){
                                                 QPushButton *NewBtn = new QPushButton(str, target);
                                                 NewBtn->setProperty("class", "file");
                                                 NewBtn->setFixedHeight(30);
+                                                QObject::connect(NewBtn, &QPushButton::clicked, [NewBtn](){
+                                                    QByteArray pathArray = NewBtn->text().toUtf8();
+                                                    char* path = pathArray.data();
+                                                    File ToCat = ReadFile(path);
+                                                    if (!CheckFile(ToCat)) {
+                                                        printf("Could not open the file\n");
+                                                        exit(EXIT_FAILURE);
+                                                    } else {
+
+                                                        TextEditor->SetBuffer(ToCat.content, path);
+                                                        FreeFile(&ToCat);
+                                                    }
+
+                                                });
                                                 targetLayout->addWidget(NewBtn);
                                             }
 
@@ -633,6 +665,7 @@ int main(int argc, char **argv){
                                                     QPushButton *NewBtn = new QPushButton(str, target);
                                                     NewBtn->setProperty("class", "file");
                                                     NewBtn->setFixedHeight(30);
+
                                                     targetLayout->addWidget(NewBtn);
                                                 }
 
@@ -665,11 +698,24 @@ int main(int argc, char **argv){
                                         exit(EXIT_FAILURE);
                                     } else {
 
-                                        TextEditor->SetBuffer(ToCat.content);
+                                        TextEditor->SetBuffer(ToCat.content, path);
 
                                         FreeFile(&ToCat);
                                     }
                                 }
+                            } else if (i == 7){
+                                char* path = TextEditor->FilePath.content;
+                                FILE *fptr = fopen(path, "w");
+                                size_t j = 0;
+
+                                while (TextEditor->buffer.length > j){
+                                    fwrite(TextEditor->buffer.data[j]->content, sizeof(char), TextEditor->buffer.data[j]->length, fptr);
+                                    char temp[2] = { '\n', '\0' };
+                                    fwrite(temp, sizeof(char), 1, fptr);
+                                    j++;
+                                }
+
+                                fclose(fptr);
                             }
                         });
 
@@ -766,7 +812,7 @@ int main(int argc, char **argv){
                     exit(EXIT_FAILURE);
                 } else {
 
-                    TextEditor->SetBuffer(ToCat.content);
+                    TextEditor->SetBuffer(ToCat.content, path);
 
                     FreeFile(&ToCat);
                 }
@@ -795,3 +841,4 @@ int main(int argc, char **argv){
 
     return app.exec();
 }
+
